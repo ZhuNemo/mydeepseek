@@ -545,30 +545,8 @@ fun RootScreen(chat: ChatViewModel? = null, history: HistoryViewModel? = null) {
             message = stringResource(R.string.hist_delete_body),
             confirmText = stringResource(R.string.hist_delete_confirm),
             destructive = true,
-            /*
-             * 只有配了同步的人才看到这个勾选框。
-             *
-             * 没配 WebDAV 的用户看到"同时删除云端记录"只会困惑：什么云端？
-             * 他从没设过。所以这一项跟着 [StoredSettings.syncConfigured] 显隐。
-             */
             extraContent = if (storedSettings.syncConfigured) {
-                {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Checkbox(
-                            checked = deleteFromCloud,
-                            onCheckedChange = { deleteFromCloud = it },
-                        )
-                        Text(
-                            text = stringResource(R.string.hist_delete_cloud),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(start = 4.dp),
-                        )
-                    }
-                }
+                { CloudDeleteCheckbox(deleteFromCloud) { deleteFromCloud = it } }
             } else {
                 null
             },
@@ -596,20 +574,61 @@ fun RootScreen(chat: ChatViewModel? = null, history: HistoryViewModel? = null) {
 
     if (confirmBatchDelete) {
         val count = historyViewModel.selectedIds.size
+        // 每次打开都回到"勾选"：上一次的取消不该成为下一次的默认
+        LaunchedEffect(Unit) { deleteFromCloud = true }
         AppConfirmDialog(
             title = stringResource(R.string.hist_delete_selected_title, count),
             message = stringResource(R.string.hist_delete_selected_body),
             confirmText = stringResource(R.string.action_delete),
             destructive = true,
+            extraContent = if (storedSettings.syncConfigured) {
+                { CloudDeleteCheckbox(deleteFromCloud) { deleteFromCloud = it } }
+            } else {
+                null
+            },
             onDismiss = { confirmBatchDelete = false },
             onConfirm = {
+                // deleteSelected() 会清空选中集，先留下要删的 id
+                val ids = historyViewModel.selectedIds.toList()
                 // 当前会话也在被删之列 → 同样立刻回空态
-                if (chatViewModel.currentConversationId in historyViewModel.selectedIds) {
+                if (chatViewModel.currentConversationId in ids) {
                     chatViewModel.newConversation()
                 }
                 historyViewModel.deleteSelected()
+                // 与单条删除保持一致：否则下次同步会把这批会话从云端拉回来
+                if (storedSettings.syncConfigured && deleteFromCloud) {
+                    vaultCoroutine.launch {
+                        container.syncManager.deleteRemoteConversations(ids.toSet())
+                    }
+                }
                 confirmBatchDelete = false
             },
+        )
+    }
+}
+
+/*
+ * 单条删除与批量删除共用的「同时删除云端记录」勾选框。
+ * 只给配了同步的用户看：没配 WebDAV 的人看到"云端记录"只会困惑。
+ */
+@Composable
+private fun CloudDeleteCheckbox(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+        )
+        Text(
+            text = stringResource(R.string.hist_delete_cloud),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 4.dp),
         )
     }
 }

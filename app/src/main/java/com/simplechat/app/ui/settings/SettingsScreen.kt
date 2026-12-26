@@ -593,8 +593,17 @@ fun SettingsScreen(
                                 syncTesting = true
                                 syncTestMessage = null
                                 scope.launch {
-                                    syncTestMessage = container.syncManager.testConnection()
-                                    syncTesting = false
+                                    try {
+                                        syncTestMessage = container.syncManager.testConnection()
+                                    } catch (error: CancellationException) {
+                                        throw error
+                                    } catch (error: Exception) {
+                                        syncTestMessage = error.userMessage()
+                                    } finally {
+                                        // 异常也必须放行按钮：否则测试连接一旦抛错，
+                                        // syncTesting 永远停在 true，用户再也没法重试
+                                        syncTesting = false
+                                    }
                                 }
                             },
                             onAutoSync = { enabled ->

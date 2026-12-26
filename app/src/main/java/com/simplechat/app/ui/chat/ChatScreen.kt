@@ -192,6 +192,13 @@ fun ChatScreen(
     var editingMessage by remember { mutableStateOf<UiMessage?>(null) }
     var aiEditTarget by remember { mutableStateOf<UiMessage?>(null) }
     var inputBeforeEdit by remember { mutableStateOf("") }
+    /*
+     * 进入「修改输入」前输入框里待发的附件。
+     *
+     * 编辑时 [pending] 会被换成那条消息自己的附件；取消编辑得把原来选好的
+     * 附件还回来，否则用户先选了图、又顺手改个错别字再取消，图就凭空没了。
+     */
+    var pendingBeforeEdit by remember { mutableStateOf<List<Attachment>>(emptyList()) }
 
     /** 待发送附件（图片 / 纯文本文件）。 */
     var pending by remember { mutableStateOf<List<Attachment>>(emptyList()) }
@@ -310,6 +317,7 @@ fun ChatScreen(
     val pendingByConversation = remember { mutableStateMapOf<String, List<Attachment>>() }
     val editingByConversation = remember { mutableStateMapOf<String, UiMessage?>() }
     val draftBeforeEditByConversation = remember { mutableStateMapOf<String, String>() }
+    val pendingBeforeEditByConversation = remember { mutableStateMapOf<String, List<Attachment>>() }
     var composerOwner by remember { mutableStateOf<String?>(null) }
 
     /*
@@ -327,12 +335,14 @@ fun ChatScreen(
             pendingByConversation[previous] = pending
             editingByConversation[previous] = editingMessage
             draftBeforeEditByConversation[previous] = inputBeforeEdit
+            pendingBeforeEditByConversation[previous] = pendingBeforeEdit
         }
         // ② 取来这一份：草稿走库（进程被杀也还在），其余是瞬时状态、留在内存
         input = vm.loadDraft(composerKey).orEmpty()
         pending = pendingByConversation[composerKey].orEmpty()
         editingMessage = editingByConversation[composerKey]
         inputBeforeEdit = draftBeforeEditByConversation[composerKey].orEmpty()
+        pendingBeforeEdit = pendingBeforeEditByConversation[composerKey].orEmpty()
         composerOwner = composerKey
 
         // ③ 这些是"指向某条消息"的瞬时状态 —— 跨会话留着是危险的，一律清掉
@@ -381,11 +391,11 @@ fun ChatScreen(
         }
     }
 
-    /** 收起「修改输入」并还原编辑前的草稿。 */
+    /** 收起「修改输入」并还原编辑前的草稿与待发附件。 */
     fun cancelEdit() {
         editingMessage = null
         input = inputBeforeEdit
-        pending = emptyList()
+        pending = pendingBeforeEdit
     }
 
     /*
@@ -1234,7 +1244,10 @@ fun ChatScreen(
                         },
                         onEdit = { message ->
                             if (message.role == MessageRole.USER) {
-                                if (editingMessage == null) inputBeforeEdit = input
+                                if (editingMessage == null) {
+                                    inputBeforeEdit = input
+                                    pendingBeforeEdit = pending
+                                }
                                 editingMessage = message
                                 input = message.content
                                 // 附件跟着进输入栏 —— 改错别字不该顺手把图丢了

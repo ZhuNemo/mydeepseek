@@ -296,7 +296,15 @@ class ChatViewModel(
         if (!supportsWebSearch) return
         val next = !webSearch
         webSearch = next
-        viewModelScope.launch { settingsStore.setWebSearch(next) }
+        viewModelScope.launch {
+            try { settingsStore.setWebSearch(next) }
+            catch (error: CancellationException) { throw error }
+            catch (error: Exception) {
+                // 落库失败就退回原状态，别让开关显示为开、重启后又弹回去
+                webSearch = !next
+                banner = error.userMessage()
+            }
+        }
     }
 
     var refreshingModels by mutableStateOf(false)
