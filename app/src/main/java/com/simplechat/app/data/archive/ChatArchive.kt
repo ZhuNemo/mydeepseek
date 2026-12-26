@@ -77,7 +77,7 @@ object ChatArchive {
                 put("messages", messageCount)
                 put("presets", presetCount)
                 put("documents", documents.size)
-                put("app", "SimpleChat")
+                put("app", "myDeepSeek")
             }.toString().toByteArray(Charsets.UTF_8))
             zip.closeEntry()
             zip.putNextEntry(ZipEntry(BACKUP))
@@ -145,7 +145,7 @@ object ChatArchive {
         put("messages", backup.conversations.sumOf { it.messages.size })
         put("presets", backup.presets.size)
         put("documents", documentCount)
-        put("app", "SimpleChat")
+        put("app", "myDeepSeek")
     }.toString()
 
     /**

@@ -396,7 +396,7 @@ fun SettingsScreen(
                 }
                 pendingArchive = target
                 val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date())
-                launch("simplechat-$stamp.$extension")
+                launch("myDeepSeek-$stamp.$extension")
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {

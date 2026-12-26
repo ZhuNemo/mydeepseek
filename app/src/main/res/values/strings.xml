@@ -329,7 +329,7 @@
     <string name="msg_index_file">（文件·%1$s）</string>
 
     <!-- ── 备份：来源与导入反馈 ─────────────────────────── -->
-    <string name="backup_source_simplechat">SimpleChat 备份</string>
+    <string name="backup_source_simplechat">myDeepSeek 备份</string>
     <string name="backup_source_chatbox">Chatbox 备份</string>
     <string name="backup_source_deepseek">DeepSeek 导出</string>
     <string name="err_deepseek_version">这个 DeepSeek 归档是第 %1$d 版，本应用只认第 %2$d 版</string>

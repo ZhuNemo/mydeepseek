@@ -950,5 +950,5 @@ internal object DeepSeekHistory {
     /** 没有标题的会话用首条提问的前若干字当标题。 */
     private const val FallbackTitleChars = 24
 
-    private const val ImportLogTag = "SimpleChat/Import"
+    private const val ImportLogTag = "myDeepSeek/Import"
 }

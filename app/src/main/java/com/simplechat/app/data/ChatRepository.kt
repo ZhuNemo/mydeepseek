@@ -1809,7 +1809,7 @@ private const val ImportMessageBatch = 32
  * 用户看不到日志，但"哪条会话被跳过 / 为什么"必须留痕 —— 否则用户说
  * "少了两个对话"时，我们只能猜。
  */
-private const val ImportLogTag = "SimpleChat/Import"
+private const val ImportLogTag = "myDeepSeek/Import"
 
 /** 导入结果里最多列出几个失败会话的标题（再多就把提示撑成一段日志了）。 */
 private const val MaxFailedTitlesInSummary = 3

@@ -135,7 +135,7 @@ class SseClient(
 }
 
 /** 流式客户端的日志 tag：原始异常与服务端报文都记在这里，界面上只给人话。 */
-internal const val ChatStreamLogTag = "SimpleChat/Stream"
+internal const val ChatStreamLogTag = "myDeepSeek/Stream"
 
 /** 断流重试次数上限（含首次请求）。 */
 internal const val StreamMaxAttempts = 2

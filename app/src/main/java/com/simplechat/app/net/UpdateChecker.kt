@@ -71,7 +71,7 @@ object UpdateChecker {
     suspend fun check(currentVersion: String): Result = withContext(Dispatchers.IO) {
         val release = runCatching { fetchLatest() }
             .getOrElse { error ->
-                Log.w("SimpleChat/Update", "check failed: ${error.javaClass.simpleName}")
+                Log.w("myDeepSeek/Update", "check failed: ${error.javaClass.simpleName}")
                 return@withContext Result.Failed(error.message.orEmpty())
             }
         return@withContext if (isNewerVersion(release.tag, currentVersion)) {

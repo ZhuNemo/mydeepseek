@@ -594,7 +594,7 @@ class SpeechOutputController(private val context: Context) {
         const val PreviewUtteranceId = "__preview__"
 
         /** 官方朗读的诊断日志 tag（用户看不到，真机排查时要它）。 */
-        const val TtsLogTag = "SimpleChat/Tts"
+        const val TtsLogTag = "myDeepSeek/Tts"
 
         /**
          * 当前正在出声的控制器。

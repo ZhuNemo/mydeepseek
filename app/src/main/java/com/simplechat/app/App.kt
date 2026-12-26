@@ -43,7 +43,7 @@ class App : Application() {
             runCatching {
                 container.settingsStore.migrateLegacyApiKey()
                 container.settingsStore.migrateApiProfiles()
-            }.onFailure { android.util.Log.w("SimpleChat/Settings", "Configuration migration failed: ${it.javaClass.simpleName}") }
+            }.onFailure { android.util.Log.w("myDeepSeek/Settings", "Configuration migration failed: ${it.javaClass.simpleName}") }
         }
     }
 }

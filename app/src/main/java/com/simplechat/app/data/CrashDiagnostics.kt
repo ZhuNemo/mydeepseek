@@ -13,7 +13,7 @@ object CrashDiagnostics {
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             runCatching {
                 File(context.filesDir, "last-crash.txt").bufferedWriter().use { out ->
-                    out.appendLine("SimpleChat ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+                    out.appendLine("myDeepSeek ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
                     out.appendLine("${Date()} Android ${Build.VERSION.SDK_INT} ${Build.MANUFACTURER} ${Build.MODEL}")
                     out.appendLine("thread=${thread.name}")
                     var cause: Throwable? = error

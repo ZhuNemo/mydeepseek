@@ -814,7 +814,7 @@ class ChatViewModel(
             } catch (error: kotlinx.coroutines.CancellationException) {
                 throw error
             } catch (error: Exception) {
-                android.util.Log.e("SimpleChat/Send", "Preparing message failed", error)
+                android.util.Log.e("myDeepSeek/Send", "Preparing message failed", error)
                 banner = Res.get(R.string.error_send_failed, error.userMessage())
             } finally {
                 sendMutex.unlock()
@@ -1454,7 +1454,7 @@ class ChatViewModel(
             throw cancel
         } catch (error: Exception) {
             // 原始异常进日志（排查要用），界面只给一句人话
-            android.util.Log.e("SimpleChat/Action", "action failed: " + tag, error)
+            android.util.Log.e("myDeepSeek/Action", "action failed: " + tag, error)
             banner = Res.get(R.string.error_action_failed, error.userMessage())
         }
     }
@@ -1802,7 +1802,7 @@ class ChatViewModel(
                     )
                     repository.touchConversation(conversationId)
                 }.onFailure { error ->
-                    android.util.Log.e("SimpleChat/Save", "Reply persistence failed: ${error.javaClass.simpleName}")
+                    android.util.Log.e("myDeepSeek/Save", "Reply persistence failed: ${error.javaClass.simpleName}")
                     if (conversationId == currentConversationId) {
                         banner = Res.get(R.string.reply_save_failed)
                         patch(replyId) { it.copy(status = MessageStatus.ERROR, errorMessage = Res.get(R.string.reply_save_failed)) }

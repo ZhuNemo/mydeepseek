@@ -128,7 +128,7 @@ class GenerationService : Service() {
 
         /** 唤醒锁的保险时长：生成结束后立刻释放，这个上限只防"忘了释放"。 */
         private const val WAKE_LOCK_TIMEOUT_MS = 30L * 60L * 1000L
-        private const val WAKE_LOCK_TAG = "SimpleChat:generation"
+        private const val WAKE_LOCK_TAG = "myDeepSeek:generation"
 
         /**
          * 开始 / 结束前台服务。

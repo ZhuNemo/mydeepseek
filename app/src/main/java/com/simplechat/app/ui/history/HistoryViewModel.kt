@@ -174,7 +174,7 @@ class HistoryViewModel(private val repository: ChatRepository) : ViewModel() {
         } catch (cancel: kotlinx.coroutines.CancellationException) {
             throw cancel
         } catch (error: Exception) {
-            android.util.Log.e("SimpleChat/History", "action failed: " + tag, error)
+            android.util.Log.e("myDeepSeek/History", "action failed: " + tag, error)
             // 下一次列表刷新会把真相带回来；提示只说明"这次没成功"
             _error.value = Res.get(R.string.error_action_failed, error.userMessage())
         }
